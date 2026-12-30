@@ -294,7 +294,7 @@ orchestration:
 # Optional `repo_only_patterns`: regular expressions (e.g. '^\.context/ADR/ADR-\d{4}-') for
 # upstream paths this project never wants delivered; see .agents/README.md.
 updater:
-  protected_paths: [] # e.g. [scripts/lint-vars.ts, .agents/skills/acli/SKILL.md]
+  protected_paths: [cli/lib/stack-descriptor.test.ts] # the test reads the schema defaults, because this project's stack block is its own
 
 # Evidence contract (EDD): what must be proven before a push or merge. Read by `bun run edd`
 # (scripts/edd.ts). `bun run git:policy` reads only the static[].id entries with `where` including

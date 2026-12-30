@@ -3,9 +3,9 @@
  *
  * Detection runs against throwaway app trees built in a temp dir, one per
  * shape (greenfield boilerplate before bootstrap, a Next + Supabase app, a
- * monorepo, a non-default stack). The yaml contract runs against THIS repo's
- * real `.agents/project.yaml` and the schema generated from it, because the
- * block's greenfield defaults live there and nowhere else.
+ * monorepo, a non-default stack). The yaml contract runs against the greenfield
+ * defaults: `.agents/project.yaml` in the boilerplate's own checkout, the synced
+ * `.agents/project.schema.yaml` in a project, whose yaml describes its own stack.
  */
 
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -28,8 +28,7 @@ import {
 } from './stack-descriptor.ts';
 
 const REPO_ROOT = join(import.meta.dir, '..', '..');
-const realSource = (): string => readFileSync(join(REPO_ROOT, SCHEMA_SOURCE), 'utf8');
-const realSchema = (): string => generateSchema(realSource(), readFileSync(join(REPO_ROOT, SCHEMA_FILE), 'utf8')).schema;
+const projectSource = (): string => readFileSync(join(REPO_ROOT, SCHEMA_SOURCE), 'utf8');
 
 /**
  * The boilerplate's own checkout: the package name AND the maintainer sentinel
@@ -37,7 +36,9 @@ const realSchema = (): string => generateSchema(realSource(), readFileSync(join(
  * project's own and generation refuses it, so the cases that read it as the
  * boilerplate's greenfield copy skip there, never fail.
  */
-const MAINTAINER_CHECKOUT = isSchemaOwner(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) && isMaintainerCopy(realSource());
+const MAINTAINER_CHECKOUT = isSchemaOwner(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')) && isMaintainerCopy(projectSource());
+const realSource = (): string => (MAINTAINER_CHECKOUT ? projectSource() : readFileSync(join(REPO_ROOT, SCHEMA_FILE), 'utf8'));
+const realSchema = (): string => generateSchema(realSource(), readFileSync(join(REPO_ROOT, SCHEMA_FILE), 'utf8')).schema;
 
 const roots: string[] = [];
 afterEach(() => {
