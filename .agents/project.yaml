@@ -9,7 +9,7 @@
 
 project:
   project_name: sapphire
-  project_key: null # TODO: fill per project — Project key in issue tracker (e.g. PROJ, OB, UPEX)
+  project_key: SAP
   webapp_domain: upex-sapphire-production.up.railway.app
 
 backend:
@@ -70,7 +70,7 @@ issue_tracker:
   # jira, so a project that never answered keeps the Jira path. `bun setup` asks a new
   # project (default jira). github = GitHub Issues + a GitHub Project (the github: block
   # below); none = no tracker, the change trail is the only record.
-  issue_tracker: null # TODO: fill per project — jira | github | none (null = jira)
+  issue_tracker: jira
   issue_tracker_cli: null # TODO: fill per project — CLI command to query tickets (e.g. acli (Jira) / gh (GitHub))
   # SOURCE OF TRUTH for the Atlassian instance. Every jira:sync-* script resolves the
   # host from HERE first and uses .env's ATLASSIAN_URL only as a fallback (see
@@ -79,7 +79,7 @@ issue_tracker:
   # after a site migration — a stale host silently overwrites .context/PBI/ and the
   # .agents/*.json catalogs with another site's content. Keep it identical to .env's
   # ATLASSIAN_URL; when they disagree the yaml wins and the scripts print a warning.
-  atlassian_url: null # TODO: fill per project — Atlassian instance base URL (e.g. https://company.atlassian.net). The acli `--site` slug is derived from this (strip `https://`); no separate ATLASSIAN_SITE variable.
+  atlassian_url: https://upexguild1.atlassian.net
   # Used only when issue_tracker is github. Read BY PATH (`issue_tracker.github.<key>`),
   # never as a {{VAR}}, so vars:check skips it. Cards move by Status option NAME and every
   # move is read back; no option-id catalog is kept.
