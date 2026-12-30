@@ -10,6 +10,7 @@ One naming scheme for web (`data-testid`) and mobile (`testID`). The source of t
 | Appointments | `appointment-<id>`, `appointment-status-<id>`, `check-in-<id>`, `cancel-<id>`, `complete-<id>` | `complete-<id>` is web / receptionist only |
 | Insurance | `eligibility-member`, `eligibility-date`, `eligibility-submit`, `eligibility-result` | web |
 | Claims | `claim-<id>`, `claim-status-<id>`, `claim-filter`, `submit-claim-<id>`, `decide-claim-<id>`, `claim-patient-share`, `claim-payer-share` | |
+| Testability page `#/qa` | `qa-link`, `qa-page`, `qa-build-sha`, `qa-accounts`, `qa-account-<user>`, `qa-reset`, `qa-dq-reader`, `qa-openapi-link`, `qa-docs-link` | web only, defined in [`apps/web/src/qa-testids.ts`](../apps/web/src/qa-testids.ts); `<user>` is the email before the `@`; `qa-link` is in the footer |
 | Mobile settings | `server-url-input`, `server-url-save`, `server-url-error` | the server address is set at runtime |
 
 On Android, React Native's `testID` becomes the `resource-id`; on iOS it becomes the accessibility identifier. Locate by that id with Appium's accessibility id strategy on iOS and resource id on Android.
