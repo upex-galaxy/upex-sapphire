@@ -8,6 +8,7 @@ export interface Config {
   enableAdmin: boolean;
   adminToken: string | null;
   staticDir: string | null;
+  buildSha: string;
 }
 
 export function loadConfig(env: Record<string, string | undefined> = process.env): Config {
@@ -19,6 +20,7 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     enableAdmin: (env.ENABLE_ADMIN ?? 'true') === 'true',
     adminToken: env.ADMIN_TOKEN ?? null,
     staticDir: env.STATIC_DIR ?? null,
+    buildSha: env.BUILD_SHA || env.RAILWAY_GIT_COMMIT_SHA || 'dev',
   };
 }
 

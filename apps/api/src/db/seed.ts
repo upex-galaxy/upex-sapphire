@@ -204,7 +204,7 @@ async function seed(db: Db, opts: SeedOptions): Promise<{ patients: number; clai
     }
 
     if (opts.profile === 'dq-basic') {
-      const [a, , c, d, e] = decidedIds as [number, number, number, number, number];
+      const [a, , c, d] = decidedIds as [number, number, number, number];
       await t.query('UPDATE claims SET payer_share_cents = payer_share_cents - 100 WHERE id=$1 AND payer_share_cents > 100', [a]);
       const approved = (await t.query("SELECT c.policy_id, (a.starts_at AT TIME ZONE 'UTC')::date::text AS d FROM claims c JOIN appointments a ON a.id = c.appointment_id WHERE c.status = 'APPROVED' AND c.policy_id IS NOT NULL AND c.id <> $1 ORDER BY c.id LIMIT 1", [a]))[0];
       if (approved) await t.query("UPDATE policies SET end_date = ($1::date - 1) WHERE id = $2", [approved.d, approved.policy_id]);
@@ -212,7 +212,7 @@ async function seed(db: Db, opts: SeedOptions): Promise<{ patients: number; clai
       await t.query('INSERT INTO payer_feed_rows (claim_id, remittance_ref, paid_cents, diagnosis_code, loaded_at) SELECT claim_id, remittance_ref, paid_cents, diagnosis_code, loaded_at FROM payer_feed_rows WHERE claim_id=$1', [c]);
       await t.query("INSERT INTO payer_feed_rows (claim_id, remittance_ref, paid_cents, diagnosis_code, loaded_at) VALUES (999999, 'REM-ORPHAN-1', 4200, 'I10', $1)", [iso(addDays(ref, -1))]);
       await t.query('UPDATE payer_feed_rows SET diagnosis_code = NULL WHERE claim_id=$1', [d]);
-      await t.query('UPDATE payer_feed_rows SET paid_cents = paid_cents / 100 WHERE claim_id=$1', [e]);
+      await t.query('UPDATE payer_feed_rows SET paid_cents = paid_cents / 100 WHERE id = (SELECT id FROM payer_feed_rows WHERE claim_id NOT IN ($1,$2,$3) AND claim_id <> 999999 AND paid_cents >= 100 ORDER BY claim_id LIMIT 1)', [a, c, d]);
       await t.query('UPDATE payer_feed_rows SET loaded_at = $1', [iso(addDays(ref, -9))]);
       claims++;
     }

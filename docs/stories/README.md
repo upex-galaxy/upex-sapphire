@@ -20,5 +20,6 @@ A patient books a visit, the clinic completes it, the insurer decides what it pa
 - **The clock is frozen.** The seed treats `2027-01-04T09:00:00Z` (a Monday, 09:00 UTC) as "now", so appointments never go stale. Times are shown in UTC on web and mobile.
 - **Money is integer cents.** A claim's `patientShareCents + payerShareCents` must equal `allowedCents`.
 - **Accounts** (password `Sapphire123!`): `patient@sapphire.test` (Ana, active policy), `patient2@sapphire.test` (Bruno, policy ended 2026-12-31), `patient3@sapphire.test` (Clara, no policy), `reception@sapphire.test`, `analyst@sapphire.test`, plus `load1..load25@sapphire.test` for performance runs.
+- **Testability page:** `#/qa` in the web app (no sign-in) shows the build, demo accounts, reset and `dq_reader` details; the API contract is at `/openapi.json` with a viewer at `/docs`.
 - **Reset between exercises:** `POST /admin/reset` with `{ "profile": "clean", "seed": 42 }`. The `dq-basic` profile adds known data defects for story SAP-6.
 - **Open questions are on purpose.** Each story ends with questions the three-amigos session should settle. Nobody has the answer yet.
