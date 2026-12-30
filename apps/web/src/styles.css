@@ -668,3 +668,40 @@ form.stack {
 .card .badge {
   justify-self: start;
 }
+
+/* QA testability page */
+.qa {
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: minmax(0, 1fr);
+}
+.qa-head {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.qa .card {
+  grid-template-columns: minmax(0, 1fr);
+}
+.qa ul {
+  margin: 0;
+  padding-inline-start: 1.25rem;
+}
+.qa code {
+  overflow-wrap: anywhere;
+}
+pre.code {
+  margin: 0;
+  padding: 0.8rem 1rem;
+  overflow-x: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  font-size: 0.85rem;
+}
+.msg.warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+}

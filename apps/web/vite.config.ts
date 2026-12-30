@@ -3,6 +3,7 @@ import { defineConfig } from 'vite';
 
 export default defineConfig({
   plugins: [react()],
+  define: { __BUILD_SHA__: JSON.stringify(process.env.VITE_BUILD_SHA ?? '') },
   server: { port: 5173, proxy: { '/api': { target: process.env.API_URL ?? 'http://localhost:8787', rewrite: (p) => p.replace(/^\/api/, '') } } },
   build: { sourcemap: false },
 });
