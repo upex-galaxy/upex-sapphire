@@ -31,3 +31,10 @@ describe('web and mobile share one vocabulary', () => {
     expect(messages).toEqual(webMessages);
   });
 });
+
+describe('android build config', () => {
+  test('allows cleartext traffic so an emulator reaches a local http server', async () => {
+    const { expo } = await Bun.file(new URL('../app.json', import.meta.url)).json();
+    expect(expo.plugins).toContainEqual(['expo-build-properties', { android: { usesCleartextTraffic: true } }]);
+  });
+});
