@@ -1,13 +1,15 @@
 import { Hono } from 'hono';
 import { join, normalize } from 'node:path';
 import { cors } from 'hono/cors';
-import { z } from 'zod';
+import type { z } from 'zod';
 import { type AppEnv, type AuthUser, requireAuth, requireRole, signToken } from './auth.ts';
 import { type Config, makeClock } from './config.ts';
 import { type Db, isUniqueViolation } from './db/index.ts';
 import { DEMO_ACCOUNTS, DEMO_PASSWORD, resetAndSeed, type SeedProfile } from './db/seed.ts';
 import { checkInWindowOpen, decideClaim, evaluateCoverage, intervalsOverlap, utcDate } from './domain/rules.ts';
+import { docsPage } from './docs.ts';
 import { openApiDocument } from './openapi.ts';
+import { BookRequest, EligibilityRequest, LoginRequest, ResetRequest, SubmitClaimRequest } from './schemas.ts';
 
 export class ApiError extends Error {
   constructor(public status: 400 | 401 | 403 | 404 | 409 | 422, public code: string, message: string) {
@@ -70,10 +72,12 @@ export function createApp(db: Db, cfg: Config) {
     return c.json({ status: 'ready', now: clock().toISOString() });
   });
   app.get('/openapi.json', (c) => c.json(openApiDocument));
+  app.get('/docs', (c) => c.html(docsPage));
+  app.get('/meta/build', (c) => c.json({ sha: cfg.buildSha }));
   app.get('/meta/demo-accounts', (c) => c.json({ password: DEMO_PASSWORD, accounts: DEMO_ACCOUNTS }));
 
   app.post('/auth/login', async (c) => {
-    const input = parse(z.object({ email: z.string().min(1), password: z.string().min(1) }), await body(c));
+    const input = parse(LoginRequest, await body(c));
     const rows = await db.query('SELECT id, email, password_hash, role, full_name, patient_id FROM users WHERE lower(email) = lower($1)', [input.email.trim()]);
     const row = rows[0];
     const ok = row ? await Bun.password.verify(input.password, row.password_hash) : false;
@@ -143,7 +147,7 @@ export function createApp(db: Db, cfg: Config) {
 
   app.post('/appointments', auth, requireRole('patient', 'receptionist'), async (c) => {
     const user = c.get('user');
-    const input = parse(z.object({ slotId: z.number().int(), reason: z.string().max(200).optional(), patientId: z.number().int().optional() }), await body(c));
+    const input = parse(BookRequest, await body(c));
     const patientId = user.role === 'patient' ? user.patientId : input.patientId;
     if (!patientId) throw new ApiError(400, 'VALIDATION_ERROR', 'patientId is required for staff bookings');
     try {
@@ -204,7 +208,7 @@ export function createApp(db: Db, cfg: Config) {
 
   app.post('/insurance/eligibility', auth, async (c) => {
     const user = c.get('user');
-    const input = parse(z.object({ memberId: z.string().min(1), serviceDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional() }), await body(c));
+    const input = parse(EligibilityRequest, await body(c));
     const serviceDate = input.serviceDate ?? utcDate(clock());
     const policy = (await db.query(`${policySelect} WHERE upper(member_id) = upper($1)`, [input.memberId.trim()]))[0];
     if (user.role === 'patient' && policy && policy.patient_id !== user.patientId) throw new ApiError(404, 'NOT_FOUND', 'Policy not found');
@@ -251,7 +255,7 @@ export function createApp(db: Db, cfg: Config) {
 
   app.post('/claims', auth, requireRole('patient', 'receptionist'), async (c) => {
     const user = c.get('user');
-    const input = parse(z.object({ appointmentId: z.number().int(), diagnosisCode: z.string().max(10).optional() }), await body(c));
+    const input = parse(SubmitClaimRequest, await body(c));
     const appt = await loadAppointment(input.appointmentId, user);
     if (appt.status !== 'COMPLETED') throw new ApiError(422, 'APPOINTMENT_NOT_COMPLETED', 'Only completed visits can be billed');
     const policy = (await db.query(`${policySelect} WHERE patient_id = $1 ORDER BY id DESC LIMIT 1`, [appt.patient_id]))[0];
@@ -296,7 +300,7 @@ export function createApp(db: Db, cfg: Config) {
   app.post('/admin/reset', async (c) => {
     if (!cfg.enableAdmin) throw new ApiError(404, 'NOT_FOUND', 'Not found');
     if (cfg.adminToken && c.req.header('x-admin-token') !== cfg.adminToken) throw new ApiError(403, 'FORBIDDEN', 'Invalid admin token');
-    const input = parse(z.object({ profile: z.enum(['clean', 'dq-basic']).default('clean'), seed: z.number().int().default(42) }), await body(c));
+    const input = parse(ResetRequest, await body(c));
     const result = await resetAndSeed(db, { seed: input.seed, profile: input.profile as SeedProfile, referenceNow: clock() });
     return c.json({ status: 'reset', profile: input.profile, seed: input.seed, ...result });
   });
